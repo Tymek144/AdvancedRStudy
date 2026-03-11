@@ -87,7 +87,8 @@ oblicz_wsp_korelacji <- function(x, y) (
   tryCatch(
     expr = cor(x, y),
     error = function(e) {
-      warning("abc")
+      #warning("abc")
+      warning(conditionMessage(e))
       return(NA)
       }
   )
@@ -104,14 +105,47 @@ oblicz_wsp_korelacji(1:10, "a")
 ```
 
 
-Zadanie: Utwórz funkcje, która będzie zwracać współczynniki R^2 (a nie kierunkowe) modelu regresji liniowej pomiędzy zmiennymi z wejściowej ramki danych.
+Zadanie: Utwórz funkcje, która będzie zwracać współczynniki (też jednka nie R^2) (a nie kierunkowe) modelu regresji liniowej pomiędzy kolumnami wejsciowej ramoki danych.
 
 ```{r}
-x <- 1:10
-y <- as.character(x)
-
-lm(y~x)
+cor_df <- function(df){
+  if (!is.data.frame(df)) stop("'df' musi byc ramka danych")
+  cor(df)
+}
 ```
 
+```{r}
+df <- data.frame(x = 1:10, y = rnorm(10), z = letters(1:10))
+df
+```
 
+```{r}
+cor_df("a")
+```
+
+# Dodatek funkja apply
+
+
+```{r}
+lapply(1:5, sqrt)
+```
+
+```{r}
+df <- data.frame(x = 1:10, y = rnorm(10), z = letters[1:10])
+lapply(df, mean)
+lapply(df, class)
+sapply(df, class)# s od simple czyli prostrzy obiekt w tym wypadku do wektora
+```
+
+```{r}
+df[1, 1] <- NA
+lapply(df, mean, na.rm = TRUE)
+```
+
+```{r}
+lapply(1:5, function(i) {
+  x <- sample(letters, i)
+  paste(x, collapse = "")
+})
+```
 
