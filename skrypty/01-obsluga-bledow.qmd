@@ -1,0 +1,117 @@
+---
+title: "01-obsluga-bledow"
+format: html
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = TRUE,
+  message = TRUE,
+  error = TRUE
+)
+```
+
+## Komunikaty
+
+Podstawowe funkcje do zgłaszania komunikatów:
+- `stop()` - zatrzymuje wykonanie, zgłasza błąd
+- `warning()` - ostrzega, ale kontynuuje wykonanie
+- `message()` - wyświetla komunikat informacyjny
+
+Przykład:
+
+```{r}
+oblicz_bmi <- function(waga, wzrost) {
+  waga/wzrost^2
+}
+
+oblicz_bmi(80, "2")
+```
+
+```{r}
+oblicz_bmi <- function(waga, wzrost) {
+  if (!is.numeric(waga)) stop("waga nie jest liczba")
+  if (!is.numeric(wzrost)) stop("waga nie jest liczba")
+  waga/wzrost^2
+}
+
+#oblicz_bmi(80,"2")
+```
+
+Przykład:
+
+```{r}
+oblicz_bmi(80,2)
+```
+```{r}
+oblicz_bmi <- function(waga, wzrost) {
+  if (!is.numeric(waga)) stop("waga nie jest liczba")
+  if (!is.numeric(wzrost)) stop("waga nie jest liczba")
+  if (waga <= 0) warning("`waga` nie jest dodatnia")#'' zamieszzca sie do oznaczenia parametru
+  if (wzrost <= 0) warning("`waga` nie jest dodatnia")
+  waga/wzrost^2
+}
+```
+
+```{r}
+oblicz_bmi(80, -12)
+```
+
+
+# Obsługa błędów
+
+## `tryCatch()`
+
+Funkcja `tryCatch()`pozwala przechwycić błąd (*error*), ostrzeżenie (*warning*) lub komunikat (*message*) i zareagować na nie w kontrolowany sposób.
+
+Składnia:
+
+```r
+tryCatch(
+  expr = {
+    # kod, który może wywołać błąd
+  },
+  error   = function(e) { /* obsługa błędu */ },
+  warning = function(w) { /* obsługa ostrzeżenia */ },
+  message = function(m) { /* obsługa komunikatu */ },
+  finally = { /* zawsze wykonywane */ }
+)
+```
+
+Przykład:
+
+```{r}
+oblicz_wsp_korelacji <- function(x, y) (
+  tryCatch(
+    expr = cor(x, y),
+    error = function(e) {
+      warning("abc")
+      return(NA)
+      }
+  )
+)
+# doataow warming isn numeric aby warostsc wporadzaba byla warotscia liczbowa
+```
+
+```{r}
+oblicz_wsp_korelacji(1:10, 1:10)
+```
+
+```{r}
+oblicz_wsp_korelacji(1:10, "a")
+```
+
+
+Zadanie: Utwórz funkcje, która będzie zwracać współczynniki R^2 (a nie kierunkowe) modelu regresji liniowej pomiędzy zmiennymi z wejściowej ramki danych.
+
+```{r}
+x <- 1:10
+y <- as.character(x)
+
+lm(y~x)
+```
+
+
+
