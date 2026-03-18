@@ -79,6 +79,7 @@ Przykład: Wygeneruj losowo wektory z rozkładu normalnego od długościach od 1
 lapply(1:5, rnorm)
 ```
 
+**Uwaga** Funkcja `sapply` ma sens w przypadku, gdy wyniki pojedyńczych iteracji są wektorami o takich samych długościach
 
 Przykład: Wygeneruj losowo wektory z rozkładu beta(2,3) długościach od 1 do 5
 
@@ -109,13 +110,19 @@ sapply(iris, class)
 Przykład: Wyznacz kwantyle kolumn w zbiorze iris
 
 ```{r}
-lapply(iris[,1:4], quantile)
+lapply(iris[,1:4], quantile, probs = seq(0, 1, 0.1))
+```
+
+```{r}
+sapply(iris[,1:4], quantile, probs = seq(0, 1, 0.1))
+
 ```
 
 Przykład: Dokonaj standaryzacji kolumn w zbiorze iris
 
 ```{r}
-
+iris[,1:4] <- lapply(iris[, 1:4], \(x) (x-mean(x))/sd(x))
+head(iris)
 ```
 
 **Uwaga**: wektoryzacja wielu przypadkach jest lepszym rozwiązaniem
@@ -123,7 +130,14 @@ Przykład: Dokonaj standaryzacji kolumn w zbiorze iris
 Przykład: Wyznacz pierwiastki liczb 1:10
 
 ```{r}
-
+sqrt(1:10)
+```
+```{r}
+sapply(1:10, sqrt)# to ma wplyw na czas dzial fuknci ze jest tylko 1 wywlowana a nie 10 razy jak wczesniej
+```
+```{r}
+system.time(sqrt(1:10))
+system.time(sapply(1:10, sqrt))
 ```
 
 ## `vapply()`
@@ -133,8 +147,21 @@ Przykład: Wyznacz pierwiastki liczb 1:10
 Przykład: Wyznacz wektor z wartościami najczęściej występującymi w poszczególnych kolumnach
 
 ```{r}
-
+#porgramowanie ciag zdaane i kontrolowac co jest na wyjsciu
+vapply(iris[,1:4], sd, FUN.VALUE = numeric(1))
 ```
+
+Przykład: Wyznacz wartości maksymalne z kolumn w zbiorze iris
+```{r}
+vapply(iris, max, FUN.VALUE = numeric(1))#wimy e w tym miejscu jest blad bo blede sa dane wyekscioe a nie ze ten blad jest glebiej, ze dane sa bledne tylko klumny 1:4 sa numeric
+```
+
+```{r}
+iris$Species <- as.character(iris$Species)
+sapply(iris, max)
+vapply(iris, max, FUN.VALUE = numeric(1))
+```
+
 
 ## `mapply()`
 
