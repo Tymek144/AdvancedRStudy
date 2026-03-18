@@ -1,0 +1,182 @@
+---
+title: "02Programowanie-funkcjonalne"
+format: html
+---
+
+# Wprowadzenie
+
+R jest w swoim sercu językiem **programowania funkcyjnego** (functional programming, FP). Oznacza to, że dostarcza wielu narzędzi do tworzenia i manipulowania funkcjami. W szczególności R posiada **funkcje pierwszej klasy** (first-class functions): możesz z nimi robić wszystko to, co z wektorami — przypisywać do zmiennych, przechowywać w listach, **przekazywać jako argumenty do innych funkcji**, tworzyć wewnątrz funkcji, a nawet zwracać jako wynik funkcji.
+
+# 1. Funkcje z rodziny `apply`
+
+Rodzina funkcji `apply` to zestaw funktorów R, które pozwalają stosować funkcję do elementów obiektu bez pisania pętli.
+
+## `apply()`
+
+`apply(X, MARGIN, FUN)` stosuje funkcję wzdłuż marginesów dwuwymiarowego obiektu (macierz, ramka danych).
+
+Przykład: Utwórz macierz 3X4 wypełnioną liczbami 1:12
+
+```{r}
+mat <- matrix(1:12, nrow = 3)
+mat
+```
+
+Przykład: Wyświetl wektor ze średnią arytmetyczną każdego wiersza (pętla for vs funkcja apply)
+
+```{r}
+# pęla for
+mat_rows_avg <- numeric(nrow(mat))
+for (i in 1:nrow(mat)) {
+  mat_rows_avg[i] <- mean(mat[i,])
+}
+print(mat_rows_avg)
+remove(i)
+```
+
+```{r}
+# funkcja apply
+
+```
+
+Przykład: Wyznacz skumulowane sumy każdej kolumny
+```{r}
+
+```
+
+Przykład: Wyznacz rozstęp każdego wiersza
+
+```{r}
+
+```
+
+
+## `lapply()`i `sapply()`
+
+`lapply()` stosuje funkcję do każdego elementu obiektu i **zawsze zwraca listę**. 
+
+`sapply()` działa jak `lapply()`, ale automatycznie **upraszcza wynik**: jeśli każdy element ma długość 1, zwraca wektor; jeśli tę samą długość > 1, zwraca macierz.
+
+**Ostrzeżenie:** Upraszczanie przez `sapply()` bywa nieprzewidywalne — wynik zależy od danych. W kodzie produkcyjnym, który musi działać niezawodnie, preferuj `vapply()`.
+
+Przykład: Wygeneruj losowo wektory z rozkładu normalnego od długościach od 1 do 5
+
+```{r}
+
+```
+
+Przykład: Wygeneruj losowo wektory z rozkładu beta(2,3) długościach od 1 do 5
+
+```{r}
+
+```
+
+Przykład: Wygeneruj losowo 4 elementowe wektory z rozkładu t(i), i = 1:5
+
+```{r}
+
+```
+
+Przykład: Sprawdź klasy kolumn w zbiorze iris
+
+```{r}
+
+```
+
+Przykład: Wyznacz kwantyle kolumn w zbiorze iris
+
+```{r}
+
+```
+
+Przykład: Dokonaj standaryzacji kolumn w zbiorze iris
+
+```{r}
+
+```
+
+**Uwaga**: wektoryzacja wielu przypadkach jest lepszym rozwiązaniem
+
+Przykład: Wyznacz pierwiastki liczb 1:10
+
+```{r}
+
+```
+
+## `vapply()`
+
+`vapply()` wymaga podania oczekiwanego **szablonu wyniku**. Jeśli zwrócona wartość nie pasuje do szablonu typem lub długością, funkcja zgłasza błąd — co czyni ją bezpieczniejszą od `sapply()`.
+
+Przykład: Wyznacz wektor z wartościami najczęściej występującymi w poszczególnych kolumnach
+
+```{r}
+
+```
+
+## `mapply()`
+
+`mapply()` stosuje funkcję do **równoległych elementów wielu obiektów** jednocześnie.
+
+Przykład: Niech w poniższych ramkach, w których są dane na temat dwóch wskaźników w 10 regionach obserwowanych przez kolejnych 5 lat. Dla każdego roku wyznacz współczynniki regresji liniowej rate_y~rate_x.
+
+```{r}
+rate_x <- as.data.frame(matrix(runif(50, 0, 1), nrow = 10))
+rate_y <- as.data.frame(matrix(rnorm(50, 0, 1), nrow = 10))
+colnames(rate_x) <- 2021:2025
+colnames(rate_y) <- 2021:2025
+```
+
+# 2. Funkcje `Map`, `Filter`, `Reduce`
+
+## `Map()` — zastosuj funkcję równolegle
+
+`Map()` jest funkcyjnym odpowiednikiem `mapply(..., `SIMPLIFY = FALSE`)`.
+
+
+## `Filter()` — przefiltruj elementy
+
+`Filter()` zatrzymuje tylko te elementy listy lub wektora, dla których **predykat** (*predicate*) — funkcja zwracająca `TRUE`/`FALSE` — daje wartość `TRUE`.
+
+Przykład: Zachowaj tylko kolumny numeryczne z iris
+
+```{r}
+
+```
+
+Przykład: Pozostaw tylko te kolumny numeryczne z iris, w których przynajmniej jedna wartość przekracza 3 co do wartości bezwzględnej
+
+```{r}
+
+```
+
+
+## `Reduce()` — redukuj do pojedynczej wartości
+
+`Reduce()` stosuje funkcję iteracyjnie do elementów listy lub wektora, akumulując wynik.
+
+Przykład: Wyznacz iloraz kolejnych 10 liczb naturalnych dodatnich
+
+```{r reduce_basic}
+
+```
+
+Przykład: Połącz ramki danych za pomocą klucza "id"
+
+```{r}
+df_list <- 
+  list(
+    x = data.frame(id = 1:10, x = rnorm(10)),
+    y = data.frame(id = 1:10, y = rnorm(10)),
+    z = data.frame(id = 1:10, z = rnorm(10))
+  )
+```
+
+# Zadanie
+
+a. Wczytaj dane rent-poznan
+b. Sprawdź spójność kolumn pod względem klasy
+c. Pozostaw tylko te dzielnice, w których liczba obserwacji wynosi co najmniej 50
+d. Sprawdź które daty aktywacji są wspólne dla wszystkich zbiorów.
+e. Połącz zbiory do jednej ramki danych
+f. Sprawdź, czy w tych kolumnach są braki danych
+g. Zaprezentuj rozkład zmiennych typu logicznego za pomocą macierzy
