@@ -99,13 +99,17 @@ lapply(1:5, \(n)  rt(4, df=n))
 Przykład: Sprawdź klasy kolumn w zbiorze iris
 
 ```{r}
+lapply(iris, class)
+```
 
+```{r}
+sapply(iris, class)
 ```
 
 Przykład: Wyznacz kwantyle kolumn w zbiorze iris
 
 ```{r}
-
+lapply(iris[,1:4], quantile)
 ```
 
 Przykład: Dokonaj standaryzacji kolumn w zbiorze iris
