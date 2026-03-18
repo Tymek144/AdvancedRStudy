@@ -31,25 +31,39 @@ for (i in 1:nrow(mat)) {
   mat_rows_avg[i] <- mean(mat[i,])
 }
 print(mat_rows_avg)
-remove(i)
+remove(i)# to nie jest konieczne, dobra praktyka
 ```
 
 ```{r}
 # funkcja apply
-
+apply(mat, 1, matrix)#Margin = 1 - wiersze
 ```
 
 Przykład: Wyznacz skumulowane sumy każdej kolumny
 ```{r}
-
+apply(mat, 2, cumsum)#zwraca albo wektor albo macierz, MARgin=2 - kolumny
 ```
 
 Przykład: Wyznacz rozstęp każdego wiersza
 
 ```{r}
+#stosujemy funkcje anonimową
+apply(mat, 1, function(x) max(x) - min(x))
 
+# skorzystamy ze skróconego zapisu
+apply(mat, 1, \(x) max(x) - min(x))
 ```
 
+
+```{r}
+df <- data.frame(a = 1:3, b= letters[1:3])
+
+apply(df, 2, max)
+apply(df, 1, max)
+#najpierw sa cyfry a potem sa litery
+```
+
+**Uwaga** funkcja `apply` zamienia ramkę danych na macierz
 
 ## `lapply()`i `sapply()`
 
@@ -60,21 +74,26 @@ Przykład: Wyznacz rozstęp każdego wiersza
 **Ostrzeżenie:** Upraszczanie przez `sapply()` bywa nieprzewidywalne — wynik zależy od danych. W kodzie produkcyjnym, który musi działać niezawodnie, preferuj `vapply()`.
 
 Przykład: Wygeneruj losowo wektory z rozkładu normalnego od długościach od 1 do 5
-
+ 
 ```{r}
-
+lapply(1:5, rnorm)
 ```
+
 
 Przykład: Wygeneruj losowo wektory z rozkładu beta(2,3) długościach od 1 do 5
 
 ```{r}
-
+lapply(1:5, \(i) rbeta(i, 2, 3))# w itym kroku dlw wartosci i z roklady r beta dal parametrow 2 i 3
 ```
 
-Przykład: Wygeneruj losowo 4 elementowe wektory z rozkładu t(i), i = 1:5
+```{r}
+lapply(1:5, rbeta, shape1 = 2, shape2 = 3)
+```
+
+Przykład: Wygeneruj losowo 4 elementowe wektory z rozkładu t(n), i = 1:5
 
 ```{r}
-
+lapply(1:5, \(n)  rt(4, df=n))
 ```
 
 Przykład: Sprawdź klasy kolumn w zbiorze iris
